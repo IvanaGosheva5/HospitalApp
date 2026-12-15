@@ -1,5 +1,6 @@
 ﻿using HospitalApp.Common;
 using HospitalApp.Data;
+using HospitalApp.Services;
 using HospitalApp.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -12,28 +13,19 @@ namespace HospitalApp.Areas.Admin.Controllers;
 [Authorize(Roles = RoleNames.Administrator)]
 public class DashboardController : Controller
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IDashboardService _dashboardService;
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public DashboardController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+    public DashboardController(IDashboardService dashboardService, UserManager<ApplicationUser> userManager)
     {
-        _context = context;
+        _dashboardService = dashboardService;
         _userManager = userManager;
     }
 
     // GET: /Admin/Dashboard
     public async Task<IActionResult> Index()
     {
-        var model = new AdminDashboardViewModel
-        {
-            DepartmentsCount = await _context.Departments.CountAsync(),
-            DoctorsCount = await _context.Doctors.CountAsync(),
-            PatientsCount = await _context.Patients.CountAsync(),
-            MedicalRecordsCount = await _context.MedicalRecords.CountAsync(),
-            UpcomingAppointmentsCount = await _context.Appointments.CountAsync(a => a.Date >= DateTime.Today),
-            UsersCount = await _userManager.Users.CountAsync()
-        };
-
+        var model = await _dashboardService.GetStatisticsAsync();
         return View(model);
     }
 

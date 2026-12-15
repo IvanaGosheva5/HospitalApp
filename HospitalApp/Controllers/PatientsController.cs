@@ -1,10 +1,8 @@
-﻿using HospitalApp.Data;
+﻿using HospitalApp.Common;
 using HospitalApp.Models;
-using HospitalApp.ViewModels;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using HospitalApp.Common;
+using HospitalApp.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace HospitalApp.Controllers;
 
@@ -12,44 +10,17 @@ namespace HospitalApp.Controllers;
 public class PatientsController : Controller
 {
     private const int PageSize = 5;
-    private readonly ApplicationDbContext _context;
+    private readonly IPatientService _patientService;
 
-    public PatientsController(ApplicationDbContext context)
+    public PatientsController(IPatientService patientService)
     {
-        _context = context;
+        _patientService = patientService;
     }
 
-    // GET: /Patients?search=...&page=2
     public async Task<IActionResult> Index(string? search, int page = 1)
     {
-        page = Math.Max(1, page);
-        var query = _context.Patients
-            .AsNoTracking()
-            .OrderBy(p => p.FullName)
-            .AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            search = search.Trim();
-            query = query.Where(p => p.FullName.Contains(search) || p.Email.Contains(search));
-        }
-
-        var totalPatients = await query.CountAsync();
-        var totalPages = Math.Max(1, (int)Math.Ceiling(totalPatients / (double)PageSize));
-        page = Math.Min(page, totalPages);
-
-        var patients = await query
-            .Skip((page - 1) * PageSize)
-            .Take(PageSize)
-            .ToListAsync();
-
-        return View(new PatientIndexViewModel
-        {
-            Patients = patients,
-            Search = search,
-            CurrentPage = page,
-            TotalPages = totalPages
-        });
+        var model = await _patientService.GetPagedAsync(search, page, PageSize);
+        return View(model);
     }
 
     public async Task<IActionResult> Details(int? id)
@@ -59,12 +30,7 @@ public class PatientsController : Controller
             return NotFound();
         }
 
-        var patient = await _context.Patients
-            .Include(p => p.MedicalRecords)
-            .ThenInclude(r => r.Doctor)
-            .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Id == id);
-
+        var patient = await _patientService.GetWithRecordsAsync(id.Value);
         return patient == null ? NotFound() : View(patient);
     }
 
@@ -77,15 +43,14 @@ public class PatientsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("FullName,Email,Phone,BirthDate,Address")] Patient patient)
     {
-        await ValidatePatientAsync(patient);
+        await AddValidationErrorsAsync(patient);
 
         if (!ModelState.IsValid)
         {
             return View(patient);
         }
 
-        _context.Patients.Add(patient);
-        await _context.SaveChangesAsync();
+        await _patientService.CreateAsync(patient);
         return RedirectToAction(nameof(Index));
     }
 
@@ -96,7 +61,7 @@ public class PatientsController : Controller
             return NotFound();
         }
 
-        var patient = await _context.Patients.FindAsync(id);
+        var patient = await _patientService.GetByIdAsync(id.Value);
         return patient == null ? NotFound() : View(patient);
     }
 
@@ -109,29 +74,15 @@ public class PatientsController : Controller
             return NotFound();
         }
 
-        await ValidatePatientAsync(patient);
+        await AddValidationErrorsAsync(patient);
 
         if (!ModelState.IsValid)
         {
             return View(patient);
         }
 
-        try
-        {
-            _context.Update(patient);
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!await _context.Patients.AnyAsync(p => p.Id == patient.Id))
-            {
-                return NotFound();
-            }
-
-            throw;
-        }
-
-        return RedirectToAction(nameof(Index));
+        var updated = await _patientService.UpdateAsync(patient);
+        return updated ? RedirectToAction(nameof(Index)) : NotFound();
     }
 
     public async Task<IActionResult> Delete(int? id)
@@ -141,10 +92,7 @@ public class PatientsController : Controller
             return NotFound();
         }
 
-        var patient = await _context.Patients
-            .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Id == id);
-
+        var patient = await _patientService.GetByIdAsync(id.Value);
         return patient == null ? NotFound() : View(patient);
     }
 
@@ -152,39 +100,28 @@ public class PatientsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var patient = await _context.Patients
-            .Include(p => p.MedicalRecords)
-            .FirstOrDefaultAsync(p => p.Id == id);
+        var result = await _patientService.DeleteAsync(id);
 
-        if (patient == null)
+        if (result == DeleteResult.NotFound)
         {
             return NotFound();
         }
 
-        if (patient.MedicalRecords.Any())
+        if (result == DeleteResult.HasDependencies)
         {
             ModelState.AddModelError(string.Empty, "Пациент с медицинска история не може да бъде изтрит.");
+            var patient = await _patientService.GetByIdAsync(id);
             return View("Delete", patient);
         }
 
-        _context.Patients.Remove(patient);
-        await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task ValidatePatientAsync(Patient patient)
+    private async Task AddValidationErrorsAsync(Patient patient)
     {
-        if (patient.BirthDate.Date > DateTime.Today)
+        foreach (var error in await _patientService.ValidateAsync(patient))
         {
-            ModelState.AddModelError(nameof(Patient.BirthDate), "Датата на раждане не може да бъде в бъдещето.");
-        }
-
-        var emailExists = await _context.Patients
-            .AnyAsync(p => p.Email == patient.Email && p.Id != patient.Id);
-
-        if (emailExists)
-        {
-            ModelState.AddModelError(nameof(Patient.Email), "Вече има пациент с този имейл.");
+            ModelState.AddModelError(error.Field, error.Message);
         }
     }
 }
