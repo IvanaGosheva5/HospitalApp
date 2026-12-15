@@ -3,9 +3,12 @@ using HospitalApp.Models;
 using HospitalApp.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using HospitalApp.Common;
+using Microsoft.AspNetCore.Authorization;
 
 namespace HospitalApp.Controllers;
 
+[Authorize(Roles = RoleNames.Administrator)]
 public class PatientsController : Controller
 {
     private const int PageSize = 5;

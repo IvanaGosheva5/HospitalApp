@@ -2,9 +2,12 @@ using HospitalApp.Data;
 using HospitalApp.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using HospitalApp.Common;
+using Microsoft.AspNetCore.Authorization;
 
 namespace HospitalApp.Controllers;
 
+[Authorize(Roles = RoleNames.Administrator)]
 public class DepartmentsController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -13,7 +16,7 @@ public class DepartmentsController : Controller
     {
         _context = context;
     }
-
+    [AllowAnonymous]
     public async Task<IActionResult> Index()
     {
         var departments = await _context.Departments
@@ -22,7 +25,7 @@ public class DepartmentsController : Controller
 
         return View(departments);
     }
-
+    [AllowAnonymous]
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)

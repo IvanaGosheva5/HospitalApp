@@ -3,10 +3,12 @@ using Microsoft.EntityFrameworkCore;
 using HospitalApp.Models;
 using HospitalApp.Data;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using HospitalApp.Common;
+using Microsoft.AspNetCore.Authorization;
 
 namespace HospitalApp.Controllers;
 
-
+[Authorize]
 public class AppointmentsController : Controller
 {
     private readonly ApplicationDbContext _context;
