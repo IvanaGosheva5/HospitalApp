@@ -1,0 +1,31 @@
+﻿@model MedicalRecord
+
+@{
+    ViewData["Title"] = "Детайли за медицински картон";
+}
+
+<div class="page-header">
+    <h1>Медицински картон</h1>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Редактирай</a>
+</div>
+
+<div class="table-card">
+    <dl class="row mb-0 p-3">
+        <dt class="col-sm-4">Пациент</dt>
+        <dd class="col-sm-8">
+            <a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId">@Model.Patient?.FullName</a>
+        </dd>
+        <dt class="col-sm-4">Лекар</dt>
+        <dd class="col-sm-8">@Model.Doctor?.FullName</dd>
+        <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Diagnosis)</dt>
+        <dd class="col-sm-8">@Model.Diagnosis</dd>
+        <dt class="col-sm-4">@Html.DisplayNameFor(m => m.VisitDate)</dt>
+        <dd class="col-sm-8">@Model.VisitDate.ToString("dd.MM.yyyy")</dd>
+        <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Notes)</dt>
+        <dd class="col-sm-8">@(Model.Notes ?? "—")</dd>
+    </dl>
+</div>
+
+<div class="mt-4">
+    <a asp-action="Index" class="btn btn-outline-secondary">Назад към картоните</a>
+</div>

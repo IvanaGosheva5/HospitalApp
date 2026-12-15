@@ -1,0 +1,18 @@
+﻿@model MedicalRecord
+
+@{
+    ViewData["Title"] = "Изтриване на медицински картон";
+}
+
+<div class="page-header"><h1>Изтриване на медицински картон</h1></div>
+
+<div class="alert alert-warning">
+    Сигурни ли сте, че искате да изтриете картона на <strong>@Model.Patient?.FullName</strong>
+    с диагноза <strong>@Model.Diagnosis</strong>?
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Изтрий</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Отказ</a>
+</form>
