@@ -6,6 +6,10 @@
 }
 
 <h1>Изтриване на лекар</h1>
+@if (TempData["DeleteError"] != null)
+{
+    <div class="alert alert-danger">@TempData["DeleteError"]</div>
+}
 
 @if (hasAppointments)
 {

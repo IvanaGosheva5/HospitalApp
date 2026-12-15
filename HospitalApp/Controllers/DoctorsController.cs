@@ -136,6 +136,12 @@ public class DoctorsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
+        var hasMedicalRecords = await _context.MedicalRecords.AnyAsync(r => r.DoctorId == id);
+        if (hasMedicalRecords)
+        {
+            TempData["DeleteError"] = "Лекарят не може да бъде изтрит, защото има медицински картони.";
+            return RedirectToAction(nameof(Delete), new { id });
+        }
         var doctor = await GetFullDoctorAsync(id);
         if (doctor == null)
         {
