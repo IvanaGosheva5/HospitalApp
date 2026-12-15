@@ -1,0 +1,51 @@
+﻿@model Patient
+
+@{
+    ViewData["Title"] = "Детайли за пациент";
+}
+
+<div class="page-header">
+    <h1>@Model.FullName</h1>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Редактирай</a>
+</div>
+
+<div class="table-card mb-4">
+    <dl class="row mb-0 p-3">
+        <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Email)</dt>
+        <dd class="col-sm-8">@Model.Email</dd>
+        <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Phone)</dt>
+        <dd class="col-sm-8">@Model.Phone</dd>
+        <dt class="col-sm-4">@Html.DisplayNameFor(m => m.BirthDate)</dt>
+        <dd class="col-sm-8">@Model.BirthDate.ToString("dd.MM.yyyy")</dd>
+        <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Address)</dt>
+        <dd class="col-sm-8">@(Model.Address ?? "—")</dd>
+    </dl>
+</div>
+
+<h4>Медицинска история</h4>
+@if (!Model.MedicalRecords.Any())
+{
+    <div class="alert alert-info">Няма медицински картони за този пациент.</div>
+}
+else
+{
+    <div class="table-card">
+        <table class="table">
+            <thead><tr><th>Дата</th><th>Лекар</th><th>Диагноза</th></tr></thead>
+            <tbody>
+                @foreach (var record in Model.MedicalRecords.OrderByDescending(r => r.VisitDate))
+                {
+                    <tr>
+                        <td>@record.VisitDate.ToString("dd.MM.yyyy")</td>
+                        <td>@record.Doctor?.FullName</td>
+                        <td>@record.Diagnosis</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="mt-4">
+    <a asp-action="Index" class="btn btn-outline-secondary">Назад към пациентите</a>
+</div>

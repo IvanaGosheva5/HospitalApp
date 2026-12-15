@@ -1,0 +1,19 @@
+﻿@model Patient
+
+@{
+    ViewData["Title"] = "Изтриване на пациент";
+}
+
+<div class="page-header"><h1>Изтриване на пациент</h1></div>
+
+<div class="alert alert-warning">
+    Сигурни ли сте, че искате да изтриете пациент <strong>@Model.FullName</strong>?
+</div>
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Изтрий</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Отказ</a>
+</form>
