@@ -1,0 +1,77 @@
+﻿@model List<UserRoleViewModel>
+
+@{
+    ViewData["Title"] = "Потребители";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Потребители</h1>
+        <p class="text-muted mb-0">Управление на ролите User и Administrator.</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Към таблото
+    </a>
+</div>
+
+@if (TempData["AdminSuccess"] != null)
+{
+    <div class="alert alert-success">@TempData["AdminSuccess"]</div>
+}
+@if (TempData["AdminError"] != null)
+{
+    <div class="alert alert-danger">@TempData["AdminError"]</div>
+}
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Име</th>
+                    <th>Имейл</th>
+                    <th>Роля</th>
+                    <th class="text-end">Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@user.FullName</td>
+                        <td>@user.Email</td>
+                        <td>
+                            @if (user.IsAdmin)
+                            {
+                                <span class="badge bg-danger">Administrator</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">User</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (user.IsCurrentUser)
+                            {
+                                <span class="text-muted small">Това сте вие</span>
+                            }
+                            else
+                            {
+                                <form asp-area="Admin" asp-controller="Dashboard" asp-action="ToggleAdmin" asp-route-id="@user.Id" method="post" class="d-inline">
+                                    @if (user.IsAdmin)
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Премахни Admin</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Направи Admin</button>
+                                    }
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

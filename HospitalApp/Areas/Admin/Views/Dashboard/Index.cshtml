@@ -1,0 +1,60 @@
+﻿@model AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Администрация";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Администрация</h1>
+        <p class="text-muted mb-0">Обобщена информация за болницата.</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Users" class="btn btn-primary">
+        <i class="bi bi-people-fill"></i> Потребители
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-4">
+        <div class="table-card p-4 h-100">
+            <p class="text-muted mb-1"><i class="bi bi-building"></i> Отделения</p>
+            <p class="display-6 fw-bold mb-2">@Model.DepartmentsCount</p>
+            <a asp-area="" asp-controller="Departments" asp-action="Index">Към отделенията →</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <div class="table-card p-4 h-100">
+            <p class="text-muted mb-1"><i class="bi bi-person-badge"></i> Лекари</p>
+            <p class="display-6 fw-bold mb-2">@Model.DoctorsCount</p>
+            <a asp-area="" asp-controller="Doctors" asp-action="Index">Към лекарите →</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <div class="table-card p-4 h-100">
+            <p class="text-muted mb-1"><i class="bi bi-people"></i> Пациенти</p>
+            <p class="display-6 fw-bold mb-2">@Model.PatientsCount</p>
+            <a asp-area="" asp-controller="Patients" asp-action="Index">Към пациентите →</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <div class="table-card p-4 h-100">
+            <p class="text-muted mb-1"><i class="bi bi-file-medical"></i> Медицински картони</p>
+            <p class="display-6 fw-bold mb-2">@Model.MedicalRecordsCount</p>
+            <a asp-area="" asp-controller="MedicalRecords" asp-action="Index">Към картоните →</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <div class="table-card p-4 h-100">
+            <p class="text-muted mb-1"><i class="bi bi-calendar-check"></i> Предстоящи записвания</p>
+            <p class="display-6 fw-bold mb-2">@Model.UpcomingAppointmentsCount</p>
+            <a asp-area="" asp-controller="Appointments" asp-action="Index">Към записванията →</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <div class="table-card p-4 h-100">
+            <p class="text-muted mb-1"><i class="bi bi-person-gear"></i> Регистрирани потребители</p>
+            <p class="display-6 fw-bold mb-2">@Model.UsersCount</p>
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Users">Управление на ролите →</a>
+        </div>
+    </div>
+</div>
