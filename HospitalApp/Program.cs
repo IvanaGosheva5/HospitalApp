@@ -44,13 +44,11 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.MapStaticAssets();
 app.UseRouting();
 
-app.UseAuthorization();
-
 app.UseAuthentication();
-
-app.MapStaticAssets();
+app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
