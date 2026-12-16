@@ -1,0 +1,13 @@
+﻿@{
+    ViewData["Title"] = "Възникна грешка";
+    var statusCode = ViewData["StatusCode"] ?? 500;
+}
+
+<div class="text-center py-5">
+    <p class="display-1 fw-bold text-danger mb-0">@statusCode</p>
+    <h1 class="h3 mt-2">Нещо се обърка</h1>
+    <p class="text-muted mb-4">Възникна неочаквана грешка. Опитайте отново след малко.</p>
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary">
+        <i class="bi bi-house"></i> Към началото
+    </a>
+</div>
