@@ -149,7 +149,7 @@ dotnet test
 dotnet test --collect:"XPlat Code Coverage" --results-directory ./TestResults
 dotnet tool install -g dotnet-reportgenerator-globaltool
 reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:Html -classfilters:"+HospitalApp.Services.*;+HospitalApp.Common.*"
-```
+
 
 **Line coverage на бизнес логиката (Services + Common): 100%** (изискване: минимум 65%)
 
